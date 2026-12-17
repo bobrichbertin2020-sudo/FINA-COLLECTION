@@ -1,0 +1,47 @@
+# KA Collection — full stack on one VPS (frontend served by nginx, api + postgres here).
+# Usage: copy .env.server.example to .env.server, fill secrets, then
+#   docker compose -f deploy/docker-compose.yml up -d --build
+services:
+  db:
+    image: postgres:16
+    container_name: kacollection-db
+    restart: unless-stopped
+    environment:
+      - POSTGRES_DB=ka_collection_db
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in deploy/.env.server}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - /root/backups:/backups
+    # Internal only — NOT published to the internet. Backend reaches it as host "db".
+
+  api:
+    build:
+      context: ..
+      dockerfile: Dockerfile
+    container_name: kacollection-api
+    restart: unless-stopped
+    depends_on:
+      - db
+    ports:
+      - "127.0.0.1:4000:4000"
+    env_file:
+      - .env.server
+    environment:
+      - PORT=4000
+      - DB_URL=jdbc:postgresql://db:5432/ka_collection_db?sslmode=disable
+      - DB_USER=postgres
+      - CORS_ORIGINS=https://ka-collection.com,https://www.ka-collection.com
+      - PUBLIC_URL=https://ka-collection.com
+      - ADMIN_EMAIL=washimoney2@gmail.com
+      - MAIL_HOST=smtp.gmail.com
+      - MAIL_PORT=465
+      - MAIL_SSL=true
+      - MAIL_STARTTLS=false
+      - MAIL_USERNAME=izabayoeloi2@gmail.com
+      - MAIL_FROM=izabayoeloi2@gmail.com
+      - SENDER_NAME=KA Collection
+      - DEV_RETURN_RESET_TOKEN=false
+
+volumes:
+  pgdata:

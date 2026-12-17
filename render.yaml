@@ -1,0 +1,65 @@
+# Render Blueprint — KA Collection backend (Docker) + Supabase Postgres.
+# The database already lives on Supabase (migrated), so this blueprint
+# defines only the web service. Every `git push` redeploys automatically.
+#
+# Deploy: push kaCollection_backend to GitHub, then Render
+# "New +" -> "Blueprint" -> point at the repo.
+# Then fill the sync:false secrets in Render dashboard -> Environment.
+services:
+  - type: web
+    name: kacollection-backend
+    runtime: docker
+    plan: free
+    autoDeploy: true
+    healthCheckPath: /api/products
+    envVars:
+      # Render injects PORT automatically; Spring reads it.
+      # Supabase SESSION pooler (5432). Do NOT use the 6543 transaction
+      # pooler: PgBouncer transaction mode breaks JDBC prepared
+      # statements and @Transactional used by this app.
+      - key: DB_URL
+        value: jdbc:postgresql://aws-1-eu-west-1.pooler.supabase.com:5432/postgres?sslmode=require
+      - key: DB_USER
+        value: postgres.oruvsuriqytieefdcbxl
+      - key: DB_PASSWORD
+        sync: false
+      # Your live Vercel site (both must be the real URL after step 2).
+      - key: CORS_ORIGINS
+        value: https://ka-collection.vercel.app
+      - key: PUBLIC_URL
+        value: https://ka-collection.vercel.app
+      - key: ADMIN_EMAIL
+        value: washimoney2@gmail.com
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: JWT_SECRET
+        sync: false
+      # Production hardening: never leak reset tokens, never allow unverified logins.
+      - key: DEV_RETURN_RESET_TOKEN
+        value: "false"
+      - key: MAIL_HOST
+        value: smtp.gmail.com
+      - key: MAIL_PORT
+        value: "465"
+      - key: MAIL_SSL
+        value: "true"
+      - key: MAIL_STARTTLS
+        value: "false"
+      - key: MAIL_USERNAME
+        value: izabayoeloi2@gmail.com
+      - key: MAIL_PASSWORD
+        sync: false
+      - key: MAIL_FROM
+        value: izabayoeloi2@gmail.com
+      # HTTPS mail API (works where SMTP ports are blocked). Free 100/day.
+      - key: SENDGRID_API_KEY
+        sync: false
+      # Gmail HTTPS API (same Gmail account, port 443) — preferred over SendGrid.
+      - key: GMAIL_CLIENT_ID
+        sync: false
+      - key: GMAIL_CLIENT_SECRET
+        sync: false
+      - key: GMAIL_REFRESH_TOKEN
+        sync: false
+      - key: SENDER_NAME
+        value: KA Collection

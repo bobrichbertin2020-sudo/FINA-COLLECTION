@@ -1,0 +1,8 @@
+.env
+deploy/.env.server
+target/
+*.log
+hs_err_pid*.log
+replay_pid*.log
+*.argfile
+.DS_Store
